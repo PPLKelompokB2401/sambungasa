@@ -1,6 +1,6 @@
 @extends('layouts.guest')
 
-@section('title', 'Daftar Akun Baru — SambungAsa')
+@section('title', 'Daftar Akun Baru | SambungAsa')
 
 @section('content')
 <div class="card" style="box-shadow: var(--elevation-2);">

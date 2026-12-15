@@ -50,11 +50,13 @@ class PledgeManagementController extends Controller
     {
         $pledge->load([
             'need.schoolProfile.regency',
+            'need.schoolProfile.province',
             'need.category',
             'contributorProfile.user',
             'reviewer',
             'trackingLogs.creator',
             'evidenceFiles.uploader',
+            'bastDocument.generator',
         ]);
 
         return view('admin.pledges.show', compact('pledge'));
@@ -202,6 +204,11 @@ class PledgeManagementController extends Controller
                     $need->status = 'fulfilled';
                 }
                 $need->save();
+
+                // Automatically generate formal BAST document if not yet generated
+                if (!$pledge->bastDocument) {
+                    app(\App\Services\BastGeneratorService::class)->generate($pledge, auth()->user(), [], true);
+                }
             }
 
             ActivityLog::create([

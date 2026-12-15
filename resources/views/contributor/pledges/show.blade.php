@@ -15,7 +15,11 @@
         </h1>
         <p class="text-sm text-muted">Untuk Kebutuhan: <strong>{{ $pledge->need->title }}</strong></p>
     </div>
-    <div>
+    <div class="d-flex align-center gap-2">
+        @if($pledge->bastDocument)
+            <a href="{{ route('bast.preview', $pledge->id) }}" class="btn btn-outline btn-sm">👁 Pratinjau BAST</a>
+            <a href="{{ route('bast.download', $pledge->id) }}" target="_blank" class="btn btn-dark btn-sm">⬇ Unduh BAST (PDF)</a>
+        @endif
         <span class="badge {{ $pledge->status === 'completed' ? 'badge-success' : ($pledge->status === 'rejected' ? 'badge-danger' : 'badge-info') }}" style="font-size: 13px; padding: 6px 14px;">
             Status: {{ $pledge->status_label }}
         </span>

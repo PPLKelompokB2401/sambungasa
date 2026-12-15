@@ -2,6 +2,12 @@
 
 @section('title', 'Periksa Verifikasi 3T: ' . $school->school_name)
 
+@if($school->latitude && $school->longitude)
+    @push('styles')
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    @endpush
+@endif
+
 @section('content')
 <div class="mb-4">
     <a href="{{ route('admin.schools.index') }}" class="text-sm">← Kembali ke Antrean Verifikasi Sekolah</a>
@@ -96,11 +102,22 @@
                     <div class="text-xs" style="font-family: var(--font-mono);">
                         Lat: {{ $school->latitude ?? '—' }}, Lng: {{ $school->longitude ?? '—' }}
                     </div>
+                    @if($school->latitude && $school->longitude)
+                        <a href="https://www.google.com/maps?q={{ $school->latitude }},{{ $school->longitude }}" target="_blank" rel="noopener" class="text-xs">
+                            Lihat di Google Maps ↗
+                        </a>
+                    @endif
                 </div>
                 <div>
                     <span class="text-xs text-muted">SISWA / GURU</span>
                     <div class="font-medium">{{ $school->student_count ?? 0 }} Murid / {{ $school->teacher_count ?? 0 }} Guru</div>
                 </div>
+                @if($school->latitude && $school->longitude)
+                    <div style="grid-column: span 2;">
+                        <span class="text-xs text-muted">VERIFIKASI PETA LOKASI SEKOLAH</span>
+                        <div id="admin-school-map" class="mt-2" style="width: 100%; height: 240px; border-radius: var(--radius-sm); border: 1px solid var(--border); z-index: 1;"></div>
+                    </div>
+                @endif
             </div>
 
             @if($school->verification_notes)
@@ -197,3 +214,25 @@
     </div>
 </div>
 @endsection
+
+@if($school->latitude && $school->longitude)
+    @push('scripts')
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const lat = {{ (float) $school->latitude }};
+            const lng = {{ (float) $school->longitude }};
+            const map = L.map('admin-school-map').setView([lat, lng], 13);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            L.marker([lat, lng]).addTo(map)
+                .bindPopup(`<strong>{{ addslashes($school->school_name) }}</strong><br>Lat: ${lat}, Lng: ${lng}`)
+                .openPopup();
+        });
+    </script>
+    @endpush
+@endif

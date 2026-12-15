@@ -8,6 +8,8 @@ use App\Models\Pledge;
 use App\Models\EvidenceFile;
 use App\Models\TrackingLog;
 use App\Models\ActivityLog;
+use App\Models\Notification;
+use App\Models\User;
 
 class EvidenceController extends Controller
 {
@@ -66,6 +68,39 @@ class EvidenceController extends Controller
             'description' => "Pengguna {$user->name} mengunggah bukti {$originalName} untuk komitmen {$pledge->tracking_code}.",
             'ip_address' => $request->ip(),
         ]);
+
+        // Notify relevant parties about uploaded evidence
+        $evidenceLabel = ucfirst(str_replace('_', ' ', $validated['evidence_type']));
+        if (!$isContributor && $pledge->contributorProfile?->user_id) {
+            Notification::create([
+                'user_id' => $pledge->contributorProfile->user_id,
+                'title' => 'Bukti Penyaluran Baru Diunggah',
+                'message' => "{$user->name} mengunggah berkas {$evidenceLabel} ({$originalName}) untuk bantuan {$pledge->tracking_code}.",
+                'type' => 'evidence_uploaded',
+                'link' => route('contributor.pledges.show', $pledge->id),
+            ]);
+        }
+        if (!$isSchool && $pledge->need?->schoolProfile?->user_id) {
+            Notification::create([
+                'user_id' => $pledge->need->schoolProfile->user_id,
+                'title' => 'Dokumen Bukti Bantuan Diunggah',
+                'message' => "{$user->name} mengunggah berkas {$evidenceLabel} ({$originalName}) untuk bantuan {$pledge->tracking_code}.",
+                'type' => 'evidence_uploaded',
+                'link' => route('school.pledges.show', $pledge->id),
+            ]);
+        }
+        if (!$isAdmin) {
+            $admins = User::where('role', 'admin')->get();
+            foreach ($admins as $admin) {
+                Notification::create([
+                    'user_id' => $admin->id,
+                    'title' => 'Bukti Baru pada Komitmen ' . $pledge->tracking_code,
+                    'message' => "{$user->name} mengunggah {$evidenceLabel} ({$originalName}).",
+                    'type' => 'evidence_uploaded',
+                    'link' => route('admin.pledges.show', $pledge->id),
+                ]);
+            }
+        }
 
         return back()->with('success', 'Berkas bukti berhasil diunggah secara aman ke arsip privat.');
     }
