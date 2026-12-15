@@ -32,12 +32,18 @@
                     <li style="padding: 16px; border-bottom: 1px solid var(--border); background: {{ $n->isRead() ? '#FFFFFF' : '#FFF9F9' }}; display: flex; justify-content: space-between; align-items: start; gap: 16px;">
                         <div style="display: flex; gap: 12px; align-items: start;">
                             <div style="font-size: 20px; line-height: 1;">
-                                @if($n->type === 'verification')
+                                @if(str_starts_with($n->type, 'school_') || $n->type === 'verification')
                                     🏫
-                                @elseif($n->type === 'pledge')
+                                @elseif(str_starts_with($n->type, 'bast_'))
+                                    📄
+                                @elseif(str_starts_with($n->type, 'evidence_'))
+                                    📎
+                                @elseif(str_starts_with($n->type, 'pledge_'))
                                     🤝
-                                @elseif($n->type === 'tracking')
-                                    🚚
+                                @elseif(str_starts_with($n->type, 'need_'))
+                                    📋
+                                @elseif(str_starts_with($n->type, 'account_') || $n->type === 'user_registered')
+                                    👤
                                 @else
                                     📢
                                 @endif

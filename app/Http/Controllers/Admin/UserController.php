@@ -141,6 +141,13 @@ class UserController extends Controller
             'ip_address' => $request->ip(),
         ]);
 
+        Notification::create([
+            'user_id' => $user->id,
+            'title' => 'Akun Anda Dinonaktifkan Sementara',
+            'message' => "Akun SambungAsa Anda dinonaktifkan sementara oleh administrator. Alasan: {$reason}",
+            'type' => 'account_suspended',
+        ]);
+
         return back()->with('success', "Akun {$user->name} telah dinonaktifkan (suspended).");
     }
 
@@ -158,6 +165,14 @@ class UserController extends Controller
             'entity_id' => $user->id,
             'description' => "Admin mengaktifkan kembali akun {$user->name}.",
             'ip_address' => $request->ip(),
+        ]);
+
+        Notification::create([
+            'user_id' => $user->id,
+            'title' => 'Akun Anda Diaktifkan Kembali',
+            'message' => 'Akun SambungAsa Anda telah diaktifkan kembali oleh administrator. Anda dapat masuk dan beraktivitas kembali.',
+            'type' => 'account_activated',
+            'link' => $user->role === 'school' ? route('school.dashboard') : route('contributor.dashboard'),
         ]);
 
         return back()->with('success', "Akun {$user->name} berhasil diaktifkan kembali.");

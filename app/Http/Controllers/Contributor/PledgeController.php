@@ -135,6 +135,15 @@ class PledgeController extends Controller
                     'link' => route('admin.pledges.show', $createdPledge->id),
                 ]);
             }
+
+            // Notify Contributor confirmation
+            Notification::create([
+                'user_id' => $user->id,
+                'title' => 'Komitmen Bantuan Berhasil Diajukan',
+                'message' => "Komitmen Anda sebanyak {$createdPledge->quantity} {$lockedNeed->unit} untuk '{$lockedNeed->title}' telah tercatat dengan kode {$createdPledge->tracking_code} dan sedang menunggu verifikasi admin.",
+                'type' => 'pledge_submitted_confirmation',
+                'link' => route('contributor.pledges.show', $createdPledge->id),
+            ]);
         });
 
         return redirect()->route('contributor.pledges.show', $createdPledge->id)

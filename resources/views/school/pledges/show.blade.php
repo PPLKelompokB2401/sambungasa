@@ -18,6 +18,10 @@
 
     <!-- Actions / Confirmation -->
     <div class="d-flex align-center gap-2">
+        @if($pledge->bastDocument)
+            <a href="{{ route('bast.preview', $pledge->id) }}" class="btn btn-outline btn-sm">👁 Pratinjau BAST</a>
+            <a href="{{ route('bast.download', $pledge->id) }}" target="_blank" class="btn btn-dark btn-sm">⬇ Unduh BAST (PDF)</a>
+        @endif
         @if(in_array($pledge->status, ['in_delivery', 'verified']))
             <button type="button" class="btn btn-success btn-sm" onclick="document.getElementById('receiptModal').style.display='flex'">
                 ✓ Konfirmasi Penerimaan Bantuan (F-14)

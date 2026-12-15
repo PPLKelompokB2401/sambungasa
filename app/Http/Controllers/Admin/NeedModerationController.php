@@ -139,6 +139,14 @@ class NeedModerationController extends Controller
             'ip_address' => $request->ip(),
         ]);
 
+        Notification::create([
+            'user_id' => $need->schoolProfile->user_id,
+            'title' => 'Status Kebutuhan Sekolah Ditutup',
+            'message' => "Pengajuan kebutuhan '{$need->title}' telah ditutup oleh administrator.",
+            'type' => 'need_closed',
+            'link' => route('school.needs.index'),
+        ]);
+
         return back()->with('success', 'Status kebutuhan berhasil ditutup.');
     }
 }

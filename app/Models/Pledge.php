@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Pledge extends Model
 {
@@ -60,6 +61,11 @@ class Pledge extends Model
     public function evidenceFiles(): HasMany
     {
         return $this->hasMany(EvidenceFile::class)->latest();
+    }
+
+    public function bastDocument(): HasOne
+    {
+        return $this->hasOne(BastDocument::class);
     }
 
     public function getStatusLabelAttribute(): string

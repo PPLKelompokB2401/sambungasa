@@ -10,6 +10,7 @@ use App\Http\Controllers\Public\RegionController;
 use App\Http\Controllers\Public\StatisticsController;
 
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\BastController;
 use App\Http\Controllers\EvidenceController;
 use App\Http\Controllers\NotificationController;
 
@@ -78,6 +79,10 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Evidence Secured Download (F-13)
     Route::get('/evidence/{evidence}/download', [EvidenceController::class, 'download'])->name('evidence.download');
     Route::post('/evidence/{pledge}/upload', [EvidenceController::class, 'upload'])->name('evidence.upload');
+
+    // BAST Official Document Download & Preview
+    Route::get('/pledges/{pledge}/bast/download', [BastController::class, 'download'])->name('bast.download');
+    Route::get('/pledges/{pledge}/bast/preview', [BastController::class, 'preview'])->name('bast.preview');
 });
 
 // ==========================================
@@ -150,6 +155,7 @@ Route::middleware(['auth', 'role:admin', 'active'])->prefix('admin')->name('admi
     Route::post('/pledges/{pledge}/approve', [PledgeManagementController::class, 'approve'])->name('pledges.approve');
     Route::post('/pledges/{pledge}/reject', [PledgeManagementController::class, 'reject'])->name('pledges.reject');
     Route::post('/pledges/{pledge}/status', [PledgeManagementController::class, 'updateStatus'])->name('pledges.updateStatus');
+    Route::post('/pledges/{pledge}/bast/generate', [BastController::class, 'generate'])->name('pledges.bast.generate');
 
     // Reports & CSV Export (F-22)
     Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');

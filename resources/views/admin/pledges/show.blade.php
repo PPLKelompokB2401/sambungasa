@@ -20,6 +20,15 @@
 
     <!-- Actions -->
     <div class="d-flex align-center gap-2">
+        @if($pledge->bastDocument)
+            <a href="{{ route('bast.preview', $pledge->id) }}" class="btn btn-outline btn-sm">👁 Pratinjau BAST</a>
+            <a href="{{ route('bast.download', $pledge->id) }}" target="_blank" class="btn btn-dark btn-sm">⬇ Unduh BAST (PDF)</a>
+        @elseif(!in_array($pledge->status, ['submitted', 'rejected', 'cancelled']))
+            <button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById('bastModal').style.display='flex'">
+                📄 Buat BAST Otomatis
+            </button>
+        @endif
+
         @if($pledge->status === 'submitted')
             <form action="{{ route('admin.pledges.approve', $pledge->id) }}" method="POST" onsubmit="return confirm('Setujui komitmen bantuan ini?')">
                 @csrf
@@ -72,6 +81,56 @@
                         </div>
                     @endforeach
                 </div>
+            </div>
+        </div>
+
+        <!-- Official BAST Document Card -->
+        <div class="card" style="border-left: 4px solid {{ $pledge->bastDocument ? 'var(--success)' : 'var(--primary)' }};">
+            <div class="card-header d-flex justify-between align-center">
+                <h3 style="font-size: 16px;">Berita Acara Serah Terima (BAST) Otomatis</h3>
+                @if($pledge->bastDocument)
+                    <span class="badge badge-success">✓ Terbit Resmi</span>
+                @else
+                    <span class="badge badge-neutral">Belum Dibuat</span>
+                @endif
+            </div>
+            <div class="card-body">
+                @if($pledge->bastDocument)
+                    <div class="grid grid-cols-2 gap-4 mb-3">
+                        <div>
+                            <span class="text-xs text-muted">NOMOR SURAT BAST</span>
+                            <div class="font-bold text-dark" style="font-family: var(--font-mono);">{{ $pledge->bastDocument->bast_number }}</div>
+                        </div>
+                        <div>
+                            <span class="text-xs text-muted">KODE VERIFIKASI DIGITAL</span>
+                            <div class="font-bold text-primary" style="font-family: var(--font-mono);">{{ $pledge->bastDocument->verification_code }}</div>
+                        </div>
+                        <div>
+                            <span class="text-xs text-muted">TANGGAL SERAH TERIMA</span>
+                            <div class="text-sm">{{ $pledge->bastDocument->handover_date->format('d F Y') }}</div>
+                        </div>
+                        <div>
+                            <span class="text-xs text-muted">PENERIMA SEKOLAH</span>
+                            <div class="text-sm">{{ $pledge->bastDocument->school_representative }}</div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 pt-3" style="border-top: 1px solid var(--border);">
+                        <a href="{{ route('bast.download', $pledge->id) }}" target="_blank" class="btn btn-primary btn-sm">⬇ Unduh BAST Resmi (PDF)</a>
+                        <a href="{{ route('bast.preview', $pledge->id) }}" class="btn btn-outline btn-sm">👁 Pratinjau & Cetak</a>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('bastModal').style.display='flex'">🔄 Perbarui / Buat Ulang BAST</button>
+                    </div>
+                @elseif(!in_array($pledge->status, ['submitted', 'rejected', 'cancelled']))
+                    <p class="text-sm text-muted mb-3">
+                        Terbitkan dokumen formal BAST dalam format PDF secara otomatis dengan data pihak donatur, sekolah 3T, koordinat, dan kode verifikasi digital.
+                    </p>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('bastModal').style.display='flex'">
+                        📄 Buat Dokumen BAST Otomatis
+                    </button>
+                @else
+                    <p class="text-sm text-muted mb-0">
+                        Dokumen BAST dapat diterbitkan otomatis setelah komitmen bantuan disetujui oleh administrator.
+                    </p>
+                @endif
             </div>
         </div>
 
@@ -177,7 +236,7 @@
 <!-- Modal Advance Status -->
 <div id="statusModal" class="modal-backdrop" style="display: none;">
     <div class="modal-dialog">
-        <form action="{{ route('admin.pledges.status', $pledge->id) }}" method="POST">
+        <form action="{{ route('admin.pledges.updateStatus', $pledge->id) }}" method="POST">
             @csrf
             <div class="card-header">
                 <h3 style="font-size: 16px;">Perbarui Status Bantuan (F-12)</h3>
@@ -238,6 +297,53 @@
             <div class="card-footer d-flex justify-end gap-2">
                 <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('rejectModal').style.display='none'">Batal</button>
                 <button type="submit" class="btn btn-danger btn-sm">Konfirmasi Tolak</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Generate BAST -->
+<div id="bastModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-dialog">
+        <form action="{{ route('admin.pledges.bast.generate', $pledge->id) }}" method="POST">
+            @csrf
+            <div class="card-header">
+                <h3 style="font-size: 16px;">Buat Dokumen BAST Resmi Otomatis</h3>
+            </div>
+            <div class="card-body">
+                <p class="text-xs text-muted mb-3">
+                    Data di bawah otomatis terisi dari profil sekolah, donatur, dan riwayat pelacakan. Anda dapat menyesuaikannya sebelum dokumen PDF diterbitkan.
+                </p>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="form-group">
+                        <label for="handover_date" class="form-label">Tanggal Serah Terima</label>
+                        <input type="date" name="handover_date" id="handover_date" class="form-control" value="{{ $pledge->bastDocument?->handover_date?->format('Y-m-d') ?? date('Y-m-d') }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="school_representative" class="form-label">Nama Penerima di Sekolah</label>
+                        <input type="text" name="school_representative" id="school_representative" class="form-control" value="{{ $pledge->bastDocument?->school_representative ?? ($pledge->need->schoolProfile->principal_name ?: $pledge->need->schoolProfile->user->name) }}">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="school_representative_role" class="form-label">Jabatan Penerima</label>
+                    <input type="text" name="school_representative_role" id="school_representative_role" class="form-control" value="{{ $pledge->bastDocument?->school_representative_role ?? 'Kepala Sekolah / Perwakilan Sekolah' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="handover_location" class="form-label">Lokasi Penyerahan</label>
+                    <input type="text" name="handover_location" id="handover_location" class="form-control" value="{{ $pledge->bastDocument?->handover_location ?? ($pledge->need->schoolProfile->school_name . ' — ' . ($pledge->need->schoolProfile->regency?->name ?? 'Wilayah 3T')) }}">
+                </div>
+
+                <div class="form-group mb-0">
+                    <label for="condition_notes" class="form-label">Catatan Kondisi Bantuan</label>
+                    <textarea name="condition_notes" id="condition_notes" class="form-textarea" rows="3">{{ $pledge->bastDocument?->condition_notes ?? 'Bantuan telah diterima dalam keadaan lengkap, baik, dan sesuai komitmen penyaluran.' }}</textarea>
+                </div>
+            </div>
+            <div class="card-footer d-flex justify-end gap-2">
+                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('bastModal').style.display='none'">Batal</button>
+                <button type="submit" class="btn btn-primary btn-sm">📄 Terbitkan BAST PDF</button>
             </div>
         </form>
     </div>

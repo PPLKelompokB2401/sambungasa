@@ -166,6 +166,10 @@
                     <div class="text-xs text-muted">
                         Jumlah Siswa: <strong>{{ $need->schoolProfile->student_count ?? 0 }} anak</strong><br>
                         NPSN: <strong>{{ $need->schoolProfile->npsn ?: '—' }}</strong>
+                        @if($need->schoolProfile->latitude && $need->schoolProfile->longitude)
+                            <br>Koordinat: <span style="font-family: var(--font-mono);">{{ $need->schoolProfile->latitude }}, {{ $need->schoolProfile->longitude }}</span>
+                            (<a href="https://www.google.com/maps?q={{ $need->schoolProfile->latitude }},{{ $need->schoolProfile->longitude }}" target="_blank" rel="noopener">Peta ↗</a>)
+                        @endif
                     </div>
 
                     <div class="mt-4 pt-3" style="border-top: 1px solid var(--border);">

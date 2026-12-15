@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Autentikasi') — SambungAsa</title>
+    <title>@yield('title', 'Autentikasi') | SambungAsa</title>
     <link rel="stylesheet" href="{{ asset('css/sambungasa.css') }}">
 </head>
 <body style="background-color: var(--surface); min-height: 100vh; display: flex; flex-direction: column;">

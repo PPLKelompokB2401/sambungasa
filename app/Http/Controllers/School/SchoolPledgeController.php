@@ -9,6 +9,7 @@ use App\Models\Pledge;
 use App\Models\TrackingLog;
 use App\Models\ActivityLog;
 use App\Models\Notification;
+use App\Models\User;
 
 class SchoolPledgeController extends Controller
 {
@@ -111,6 +112,18 @@ class SchoolPledgeController extends Controller
                 'type' => 'pledge_received',
                 'link' => route('contributor.pledges.show', $pledge->id),
             ]);
+
+            // Notify admins for BAST / completion follow-up
+            $admins = User::where('role', 'admin')->get();
+            foreach ($admins as $admin) {
+                Notification::create([
+                    'user_id' => $admin->id,
+                    'title' => 'Penerimaan Bantuan Dikonfirmasi Sekolah',
+                    'message' => "Sekolah {$school->school_name} telah mengonfirmasi penerimaan bantuan {$pledge->tracking_code}. Silakan tinjau bukti & terbitkan BAST resmi.",
+                    'type' => 'pledge_received',
+                    'link' => route('admin.pledges.show', $pledge->id),
+                ]);
+            }
         });
 
         return back()->with('success', 'Konfirmasi penerimaan bantuan berhasil dicatat pada riwayat pelacakan.');
