@@ -23,6 +23,7 @@ class EmailNotificationService
         }
 
         try {
+            // Dispatch email via configured Laravel Mailer without blocking main request flow
             Mail::to($recipient->email)->send(new ActivityNotificationMail($notification, $recipient));
         } catch (\Throwable $e) {
             Log::warning('Gagal mengirim email notifikasi otomatis.', [
