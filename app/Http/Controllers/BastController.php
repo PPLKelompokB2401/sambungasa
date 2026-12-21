@@ -35,6 +35,9 @@ class BastController extends Controller
         return back()->with('success', "Dokumen BAST resmi {$bast->bast_number} berhasil dibuat otomatis dan diarsipkan.");
     }
 
+    /**
+     * Download or stream the official BAST PDF document for authorized parties.
+     */
     public function download(Pledge $pledge, BastGeneratorService $bastService)
     {
         $this->authorizeAccess($pledge);
