@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', '500 — Terjadi Kesalahan')
+@section('title', '500: Terjadi Kesalahan')
 
 @section('content')
 <div class="container py-12" style="text-align: center; max-width: 600px;">

@@ -3,6 +3,12 @@
 @section('title', $school->school_name . ' — Profil Sekolah 3T')
 @section('meta_description', 'Profil dan daftar kebutuhan pendidikan untuk ' . $school->school_name . ', Kabupaten ' . ($school->regency?->name ?? '3T'))
 
+@if($school->latitude && $school->longitude)
+    @push('styles')
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    @endpush
+@endif
+
 @section('content')
 <div class="container py-8">
     <div class="mb-4">
@@ -47,6 +53,24 @@
                     <div class="text-sm font-medium mt-1">{{ $school->regency?->notes ?: 'Wilayah Terdepan & Terluar' }}</div>
                 </div>
             </div>
+
+            <!-- Interactive Read-Only Location Map -->
+            @if($school->latitude && $school->longitude)
+                <div class="mt-6 pt-6" style="border-top: 1px solid var(--border);">
+                    <div class="d-flex justify-between align-center flex-wrap gap-2 mb-3">
+                        <div>
+                            <span class="text-xs text-muted">TITIK LOKASI GEOGRAFIS SEKOLAH</span>
+                            <div class="text-sm font-medium mt-1" style="font-family: var(--font-mono);">
+                                📍 {{ $school->latitude }}, {{ $school->longitude }}
+                            </div>
+                        </div>
+                        <a href="https://www.google.com/maps?q={{ $school->latitude }},{{ $school->longitude }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+                            Buka di Google Maps ↗
+                        </a>
+                    </div>
+                    <div id="public-school-map" style="width: 100%; height: 280px; border-radius: var(--radius-md); border: 1px solid var(--border); z-index: 1;"></div>
+                </div>
+            @endif
         </div>
     </div>
 
@@ -104,3 +128,25 @@
     </div>
 </div>
 @endsection
+
+@if($school->latitude && $school->longitude)
+    @push('scripts')
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const lat = {{ (float) $school->latitude }};
+            const lng = {{ (float) $school->longitude }};
+            const map = L.map('public-school-map').setView([lat, lng], 13);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            L.marker([lat, lng]).addTo(map)
+                .bindPopup(`<strong>{{ addslashes($school->school_name) }}</strong><br>{{ addslashes($school->regency?->name ?? '') }}<br><small>${lat}, ${lng}</small>`)
+                .openPopup();
+        });
+    </script>
+    @endpush
+@endif
