@@ -32,6 +32,9 @@ class ProfileController extends Controller
         return view('school.profile', compact('user', 'school', 'provinces', 'regencies'));
     }
 
+    /**
+     * Update school profile and geographic coordinates selected via interactive map.
+     */
     public function update(Request $request)
     {
         $user = auth()->user();
