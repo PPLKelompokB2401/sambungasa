@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'SambungAsa') | Menghubungkan Sekolah 3T dengan Bantuan Pendidikan</title>
     <meta name="description" content="@yield('meta_description', 'Platform transparansi dan kolaborasi menghubungkan sekolah di daerah tertinggal, terdepan, dan terluar (3T) dengan donatur, relawan, dan organisasi.')">
+    <link rel="icon" type="image/png" href="{{ asset('images/Circle Logo SambungAsa_Versi Cream.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -16,7 +17,7 @@
     <header class="navbar">
         <div class="container navbar-inner">
             <a href="{{ url('/') }}" class="navbar-brand">
-                <span class="brand-icon">SA</span>
+                <img src="{{ asset('images/Circle Logo SambungAsa_Versi Cream.png') }}" alt="Logo SambungAsa" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover;">
                 <span class="brand-text">Sambung<span class="brand-asa">Asa</span></span>
                 <span class="brand-badge">3T</span>
             </a>
@@ -111,7 +112,7 @@
             <div class="footer-inner">
                 <div class="footer-col" style="max-width:360px;">
                     <a href="{{ url('/') }}" class="footer-brand mb-3 d-inline-flex align-center gap-2">
-                        <span class="brand-icon">SA</span>
+                        <img src="{{ asset('images/Circle Logo SambungAsa_Versi Cream.png') }}" alt="Logo SambungAsa" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover;">
                         <span class="brand-text text-white">Sambung<span class="brand-asa">Asa</span></span>
                         <span class="brand-badge">3T</span>
                     </a>

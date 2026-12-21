@@ -4,13 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Autentikasi') | SambungAsa</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/Circle Logo SambungAsa_Versi Cream.png') }}">
     <link rel="stylesheet" href="{{ asset('css/sambungasa.css') }}">
 </head>
 <body style="background-color: var(--surface); min-height: 100vh; display: flex; flex-direction: column;">
     <header style="padding: 24px; text-align: center;">
         <a href="{{ url('/') }}" class="navbar-brand justify-center">
-            <span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;background:var(--primary);color:#fff;border-radius:6px;font-size:18px;font-weight:700;">SA</span>
-            <span style="font-size:24px;">Sambung<span style="color:var(--primary);">Asa</span></span>
+            <img src="{{ asset('images/Circle Logo SambungAsa_Versi Cream.png') }}" alt="Logo SambungAsa" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover;">
+            <span style="font-size:24px; color: var(--text-primary);">Sambung<span style="color:var(--primary);">Asa</span></span>
             <span class="brand-badge">3T</span>
         </a>
     </header>

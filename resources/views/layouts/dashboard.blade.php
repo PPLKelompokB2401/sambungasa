@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard') | SambungAsa</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/Circle Logo SambungAsa_Versi Cream.png') }}">
     <link rel="stylesheet" href="{{ asset('css/sambungasa.css') }}">
     @stack('styles')
 </head>
@@ -13,7 +14,7 @@
         <div class="container-fluid navbar-inner">
             <div class="d-flex align-center gap-3">
                 <a href="{{ url('/') }}" class="navbar-brand">
-                    <span class="brand-icon">SA</span>
+                    <img src="{{ asset('images/Circle Logo SambungAsa_Versi Cream.png') }}" alt="Logo SambungAsa" style="width: 42px; height: 42px; border-radius: 50%; object-fit: cover;">
                     <span class="brand-text">Sambung<span class="brand-asa">Asa</span></span>
                 </a>
                 <span class="badge {{ auth()->user()->isAdmin() ? 'badge-danger' : (auth()->user()->isSchool() ? 'badge-info' : 'badge-neutral') }}">
