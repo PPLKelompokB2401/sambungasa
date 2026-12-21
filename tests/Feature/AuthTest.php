@@ -7,6 +7,9 @@ use App\Models\Region;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
+/**
+ * Role-based authentication and regression test suite for SambungAsa.
+ */
 class AuthTest extends TestCase
 {
     use DatabaseTransactions;
