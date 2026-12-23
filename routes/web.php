@@ -11,8 +11,11 @@ use App\Http\Controllers\Public\StatisticsController;
 
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\BastController;
+use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\EvidenceController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Public\FaqController;
+use App\Http\Controllers\Admin\ContentManagementController;
 
 use App\Http\Controllers\School\DashboardController as SchoolDashboardController;
 use App\Http\Controllers\School\ProfileController as SchoolProfileController;
@@ -54,6 +57,7 @@ Route::prefix('schools')->name('public.schools.')->group(function () {
 
 Route::get('/regions', [RegionController::class, 'index'])->name('public.regions.index');
 Route::get('/statistics', [StatisticsController::class, 'index'])->name('public.statistics');
+Route::get('/faq', [FaqController::class, 'index'])->name('public.faq');
 
 // ==========================================
 // 2. AUTHENTICATION (F-02, F-03)
@@ -83,6 +87,17 @@ Route::middleware(['auth', 'active'])->group(function () {
     // BAST Official Document Download & Preview
     Route::get('/pledges/{pledge}/bast/download', [BastController::class, 'download'])->name('bast.download');
     Route::get('/pledges/{pledge}/bast/preview', [BastController::class, 'preview'])->name('bast.preview');
+
+    // Community & Engagement (F-29, F-30, F-31, F-32, F-33)
+    Route::post('/needs/{need}/discussions', [CommunityController::class, 'storeDiscussion'])->name('needs.discussions.store');
+    Route::delete('/discussions/{discussion}', [CommunityController::class, 'destroyDiscussion'])->name('discussions.destroy');
+    Route::post('/needs/{need}/bookmark', [CommunityController::class, 'toggleBookmark'])->name('needs.bookmark.toggle');
+    Route::get('/contributor/bookmarks', [CommunityController::class, 'bookmarks'])->name('contributor.bookmarks');
+    Route::post('/testimonials', [CommunityController::class, 'storeTestimonial'])->name('testimonials.store');
+    Route::post('/school/needs/{need}/photos', [CommunityController::class, 'storeNeedPhoto'])->name('school.needs.photos.store');
+    Route::delete('/school/need-photos/{photo}', [CommunityController::class, 'destroyNeedPhoto'])->name('school.needs.photos.destroy');
+    Route::get('/impact-reports', [CommunityController::class, 'impactReports'])->name('impact-reports.index');
+    Route::post('/impact-reports', [CommunityController::class, 'storeImpactReport'])->name('impact-reports.store');
 });
 
 // ==========================================
@@ -163,4 +178,12 @@ Route::middleware(['auth', 'role:admin', 'active'])->prefix('admin')->name('admi
 
     // Activity Logs & Audit Trail (F-24)
     Route::get('/activity-logs', [AdminActivityLogController::class, 'index'])->name('activity-logs.index');
+
+    // Content Management: Announcements, FAQs, Testimonials (F-24, F-25, F-31)
+    Route::get('/content', [ContentManagementController::class, 'index'])->name('content.index');
+    Route::post('/content/announcements', [ContentManagementController::class, 'storeAnnouncement'])->name('content.announcements.store');
+    Route::delete('/content/announcements/{announcement}', [ContentManagementController::class, 'destroyAnnouncement'])->name('content.announcements.destroy');
+    Route::post('/content/faqs', [ContentManagementController::class, 'storeFaq'])->name('content.faqs.store');
+    Route::delete('/content/faqs/{faq}', [ContentManagementController::class, 'destroyFaq'])->name('content.faqs.destroy');
+    Route::delete('/content/testimonials/{testimonial}', [ContentManagementController::class, 'destroyTestimonial'])->name('content.testimonials.destroy');
 });
